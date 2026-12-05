@@ -16,21 +16,42 @@ kiek only reads. It never changes your repository.
 
 ## Install
 
-You need [Go](https://go.dev/dl/) 1.25 or newer (`brew install go`) and git.
+### Homebrew (macOS, Linux)
+
+```sh
+brew install kritterb/tap/kiek
+```
+
+### Download a release
+
+Grab the archive for your machine from the [releases page](https://github.com/kritterb/kiek/releases) (`darwin_arm64` for Apple silicon, `darwin_amd64` for Intel Macs), or in one go:
+
+```sh
+curl -sL https://github.com/kritterb/kiek/releases/latest/download/kiek_darwin_arm64.tar.gz | tar xz kiek
+sudo mv kiek /usr/local/bin/
+```
+
+The binary is not signed by Apple. If you downloaded it with a browser and macOS refuses to open it, run `xattr -d com.apple.quarantine /usr/local/bin/kiek` once. Downloads with `curl` and Homebrew installs are not affected.
+
+### With Go
+
+You need [Go](https://go.dev/dl/) 1.25 or newer and git.
 
 ```sh
 go install github.com/kritterb/kiek@latest
 ```
 
-This puts `kiek` into `$(go env GOPATH)/bin` (usually `~/go/bin`); make sure that is on your `PATH`.
+This puts `kiek` into `$(go env GOPATH)/bin` (usually `~/go/bin`); make sure that is on your `PATH`. Or build from a clone with `go build -o kiek .`.
 
-Or build from a clone:
+## Releasing
+
+Push a tag and GitHub Actions builds binaries for macOS and Linux (arm64 and amd64) with [GoReleaser](https://goreleaser.com), publishes them as a GitHub release and updates the Homebrew tap:
 
 ```sh
-git clone https://github.com/kritterb/kiek
-cd kiek
-go build -o kiek .
+git tag v0.1.0 && git push origin v0.1.0
 ```
+
+The Homebrew step needs the repository `kritterb/homebrew-tap` and a repository secret `HOMEBREW_TAP_TOKEN` (a fine-grained token with *Contents: read and write* on that repository). Without the secret the release still works, only the tap is not updated.
 
 ## Usage
 

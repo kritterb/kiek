@@ -1,0 +1,54 @@
+# Builds release binaries when a tag like v0.1.0 is pushed (see
+# .github/workflows/release.yml). Test locally with:
+#   goreleaser release --snapshot --clean
+version: 2
+
+project_name: kiek
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:", "^ci:"]
+
+# Homebrew: `brew install kritterb/tap/kiek`. Needs the repository
+# kritterb/homebrew-tap and a secret HOMEBREW_TAP_TOKEN that may write to it.
+# Without the secret the cask is built but not uploaded.
+homebrew_casks:
+  - name: kiek
+    binaries: [kiek]
+    homepage: https://github.com/kritterb/kiek
+    description: Terminal viewer for git changes and files
+    license: MIT
+    repository:
+      owner: kritterb
+      name: homebrew-tap
+      token: '{{ envOrDefault "HOMEBREW_TAP_TOKEN" "" }}'
+    skip_upload: '{{ if isEnvSet "HOMEBREW_TAP_TOKEN" }}false{{ else }}true{{ end }}'
+    hooks:
+      post:
+        # The binary is not signed by Apple; without this macOS refuses to run it.
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/kiek"]
+          end

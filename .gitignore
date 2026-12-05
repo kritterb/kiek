@@ -35,3 +35,4 @@ go.work.sum
 
 # kiek binary
 /kiek
+dist/
