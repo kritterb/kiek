@@ -267,7 +267,7 @@ func (m *Model) refreshView() {
 		if c := m.curChange(); c != nil {
 			m.view.set(m.changeView(*c))
 		} else {
-			m.view.set(messageView("clean", "", "Nothing to show: the working tree is clean."))
+			m.view.set(messageView("clean", "", "Nothing to show: the working tree is clean. Press 2 to browse files."))
 		}
 	case tabFiles:
 		if n := m.curNode(); n != nil {
