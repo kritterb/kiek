@@ -28,6 +28,7 @@ Grab the archive for your machine from the [releases page](https://github.com/kr
 
 ```sh
 curl -sL https://github.com/kritterb/kiek/releases/latest/download/kiek_darwin_arm64.tar.gz | tar xz kiek
+sudo mkdir -p /usr/local/bin
 sudo mv kiek /usr/local/bin/
 ```
 
